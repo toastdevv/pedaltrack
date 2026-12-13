@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="0" y="0" width="512" height="512" rx="112" ry="112" />
+    </clipPath>
+    <linearGradient id="electric-green-grad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#75FF98" />
+      <stop offset="48%" stop-color="#31FF65" />
+      <stop offset="100%" stop-color="#00B838" />
+    </linearGradient>
+  </defs>
+
+  <g clip-path="url(#squircle-clip)">
+    <!-- Prominent Electric Green Brand Gradient Background -->
+    <rect x="0" y="0" width="512" height="512" fill="url(#electric-green-grad)" />
+
+    <!-- Zoomed & Panned Dynamic Bike Group (Centered on Handlebar / Head-Tube Corner) -->
+    <g transform="translate(54, 70) translate(256, 256) scale(1.260) translate(-256, -256)">
+      <!-- Smooth Circular Front Wheel -->
+      <circle cx="192" cy="404" r="118" stroke="#0A0D1E" stroke-width="34" />
+
+      <!-- Smooth Circular Rear Wheel (Revealed when panning right/up) -->
+      <circle cx="536" cy="404" r="118" stroke="#0A0D1E" stroke-width="34" />
+
+      <!-- Bike Frame, Fork, Handlebar & Seatpost -->
+      <g stroke="#0A0D1E" stroke-width="34" stroke-linecap="round" stroke-linejoin="round">
+        <!-- Handlebar Grip -->
+        <line x1="230" y1="112" x2="314" y2="112" />
+        <!-- Head Tube & Front Fork to Front Axle -->
+        <line x1="230" y1="112" x2="306" y2="218" />
+        <line x1="306" y1="218" x2="192" y2="404" />
+        <!-- Top Tube -->
+        <line x1="306" y1="218" x2="508" y2="218" />
+        <!-- Down Tube & Seat Tube (Bottom Bracket Triangle) -->
+        <line x1="306" y1="218" x2="424" y2="404" />
+        <line x1="508" y1="218" x2="424" y2="404" />
+        <!-- Chainstay & Seatstay -->
+        <line x1="424" y1="404" x2="536" y2="404" />
+        <line x1="508" y1="218" x2="536" y2="404" />
+        <!-- Seatpost & Saddle -->
+        <line x1="508" y1="218" x2="528" y2="162" />
+        <line x1="484" y1="162" x2="564" y2="162" />
+      </g>
+
+      <!-- Energetic Trailing Speed Streaks -->
+      <g fill="#0A0D1E">
+        <rect x="352" y="96" width="84" height="12" rx="6" />
+        <rect x="448" y="96" width="28" height="12" rx="6" />
+        <rect x="352" y="122" width="54" height="12" rx="6" />
+      </g>
+    </g>
+  </g>
+</svg>
