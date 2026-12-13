@@ -258,9 +258,9 @@ export function ParkCyclistScene() {
       `}</style>
 
       <svg
-        viewBox="0 0 1440 204"
+        viewBox="0 -14 1440 218"
         preserveAspectRatio="xMidYMax slice"
-        className="block h-28 w-full sm:h-36 md:h-44"
+        className="block h-auto min-h-36 w-full sm:min-h-44"
       >
         {/* Celestial body depending on time of day */}
         {showStars && (
