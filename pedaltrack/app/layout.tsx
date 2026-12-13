@@ -14,6 +14,7 @@ const bbhBartleBrand = BBH_Bartle({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-brand",
+  adjustFontFallback: false,
 });
 
 const spaceGroteskHeading = Space_Grotesk({
