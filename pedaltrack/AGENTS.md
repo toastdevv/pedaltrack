@@ -66,5 +66,5 @@ Before the final response, run one reporting pass. If candidates remain, run `np
 
 ### UI Libraries & 3D Assets
 - **Component Libraries**: `shadcn` (`base-nova` style) with `@phosphor-icons/react` icons, plus `@react-bits` components installed under `components/`.
-- **`public/bike.glb`**: Contains an exported ground mesh named `'Plane'` (`20x20x20`). `components/ModelViewer.tsx` strips any `'Plane'` node on clone inside `GltfModel` before computing `Box3` bounds; keep this behavior when updating `ModelViewer`.
+- **`public/bike.glb`**: Simplified (~78K triangles) and compressed with `EXT_meshopt_compression` (~739 KB, decoded automatically by `@react-three/drei`'s `useGLTF(url, true, true)` via bundled `MeshoptDecoder`), with the `'Plane'` ground mesh already removed. `components/ModelViewer.tsx` also strips any `'Plane'` node defensively on clone inside `GltfModel` before computing `Box3` bounds.
 
