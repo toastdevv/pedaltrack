@@ -2,7 +2,7 @@
 
 PedalTrack is a bicycle rental platform for **Ifrane, Fes-Meknes, Morocco**, built with **Next.js 16** (App Router, React 19, TypeScript, Tailwind CSS v4) and **PostgreSQL** (using the [`postgres`](https://github.com/porsager/postgres) driver).
 
-This guide walks through installing every prerequisite (**Node.js**, **npm**, and **PostgreSQL**), creating the database, loading the schema and sample data, and running the application on **Linux**, **macOS**, and **Windows**.
+This guide walks through installing all prerequisites (**Node.js**, **npm**, and **PostgreSQL**), creating the database, loading the schema and sample data, and running the application on **Linux**, **macOS**, and **Windows**.
 
 ---
 
