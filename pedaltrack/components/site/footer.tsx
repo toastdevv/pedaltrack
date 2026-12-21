@@ -44,7 +44,7 @@ export function SiteFooter() {
                   weight="duotone"
                   className="size-4 shrink-0 text-primary-deep dark:text-primary"
                 />
-                <span>+212 5 35 56 71 00</span>
+                <span>+212 0 00 00 00 00</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <EnvelopeSimple

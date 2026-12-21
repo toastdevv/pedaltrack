@@ -5,7 +5,7 @@ import postgres from "postgres";
 const { loadEnvConfig } = nextEnv;
 
 const projectDir = path.resolve(import.meta.dirname, "..");
-const repoRoot = path.resolve(projectDir, "..");
+const repoRoot = path.resolve(projectDir, "scripts");
 
 const TARGETS = {
   schema: {

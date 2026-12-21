@@ -16,11 +16,30 @@ import ReflectiveCard from "@/components/ReflectiveCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/theme-provider";
-import type { BikeModelShowcase } from "@/lib/placeholder-bikes";
+import { attachDialogLightDismiss, formatRateRange } from "@/lib/format";
+import type { ModelCatalogItem } from "@/lib/types";
 
 interface BikeDetailModalProps {
-  bike: BikeModelShowcase | null;
+  bike: ModelCatalogItem | null;
   onClose: () => void;
+}
+
+function getConditionSummary(bike: ModelCatalogItem): {
+  label: string;
+  dotClass: string;
+} {
+  const rentable = bike.bikes.filter((u) => u.rentable);
+  if (rentable.length === 0) {
+    const hasRepair = bike.bikes.some((u) => u.underRepair);
+    return {
+      label: hasRepair ? "Under Repair" : "Unavailable",
+      dotClass: "bg-red-400",
+    };
+  }
+  if (rentable.some((u) => u.condition === "good")) {
+    return { label: "Good", dotClass: "bg-[#31FF65]" };
+  }
+  return { label: "Scuffed", dotClass: "bg-amber-400" };
 }
 
 export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
@@ -49,39 +68,15 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
     };
 
     dialog.addEventListener("close", handleClose);
-
-    // Safari / fallback for closedby="any" light dismiss
-    let cleanupBackdrop: (() => void) | undefined;
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      const isOutside = (e: PointerEvent) => {
-        const rect = dialog.getBoundingClientRect();
-        return (
-          e.clientX < rect.left ||
-          e.clientX > rect.right ||
-          e.clientY < rect.top ||
-          e.clientY > rect.bottom
-        );
-      };
-      let pressedOutside = false;
-      const onDown = (e: PointerEvent) => {
-        pressedOutside = isOutside(e);
-      };
-      const onUp = (e: PointerEvent) => {
-        if (pressedOutside && isOutside(e)) dialog.close();
-      };
-      dialog.addEventListener("pointerdown", onDown);
-      dialog.addEventListener("pointerup", onUp);
-      cleanupBackdrop = () => {
-        dialog.removeEventListener("pointerdown", onDown);
-        dialog.removeEventListener("pointerup", onUp);
-      };
-    }
+    const cleanupBackdrop = attachDialogLightDismiss(dialog);
 
     return () => {
       dialog.removeEventListener("close", handleClose);
-      cleanupBackdrop?.();
+      cleanupBackdrop();
     };
   }, [onClose]);
+
+  const conditionSummary = bike ? getConditionSummary(bike) : null;
 
   return (
     <dialog
@@ -91,7 +86,7 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
       closedby="any"
       className="m-auto max-h-[92dvh] w-fit max-w-[94vw] overflow-visible border-0 bg-transparent p-0 backdrop:bg-black/65 backdrop:backdrop-blur-md focus:outline-none"
     >
-      {bike && (
+      {bike && conditionSummary && (
         <div className="relative flex items-center justify-center p-2">
           <ReflectiveCard
             noPadding={true}
@@ -114,7 +109,7 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
               <div className="relative h-1/2 w-full overflow-hidden">
                 <Image
                   src={bike.image}
-                  alt={bike.name}
+                  alt={`${bike.brand} ${bike.name}`}
                   fill
                   sizes="430px"
                   className="object-cover"
@@ -131,13 +126,9 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
                       className="border border-white/20 bg-white/15 text-white backdrop-blur-md"
                     >
                       <span
-                        className={
-                          bike.condition === "Good"
-                            ? "size-1.5 rounded-full bg-[#31FF65]"
-                            : "size-1.5 rounded-full bg-amber-400"
-                        }
+                        className={`size-1.5 rounded-full ${conditionSummary.dotClass}`}
                       />
-                      {bike.condition}
+                      {conditionSummary.label}
                     </Badge>
                   </div>
 
@@ -157,7 +148,7 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
                     {bike.brand}
                   </span>
                   <span className="rounded-full bg-[#31FF65] px-2.5 py-0.5 font-heading text-xs font-bold text-[#06140c] shadow-sm">
-                    {bike.hourlyRateMad} MAD / hr
+                    {formatRateRange(bike.hourlyRateMin, bike.hourlyRateMax)}
                   </span>
                 </div>
               </div>
@@ -166,14 +157,22 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
               <div className="flex h-1/2 flex-col justify-between gap-3 bg-card/85 p-5 text-card-foreground backdrop-blur-md">
                 <div>
                   <div className="flex items-start justify-between gap-3">
-                    <h1
+                    <h2
                       id="bike-modal-title"
                       className="font-heading text-xl font-bold leading-tight tracking-tight text-foreground"
                     >
                       {bike.name}
-                    </h1>
-                    <span className="shrink-0 text-xs font-semibold text-primary-deep dark:text-primary">
-                      {bike.availableCount} ready
+                    </h2>
+                    <span
+                      className={
+                        bike.availableCount > 0
+                          ? "shrink-0 text-xs font-semibold text-primary-deep dark:text-primary"
+                          : "shrink-0 text-xs font-semibold text-destructive"
+                      }
+                    >
+                      {bike.availableCount > 0
+                        ? `${bike.availableCount} ready`
+                        : "None ready"}
                     </span>
                   </div>
                   <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
@@ -183,31 +182,65 @@ export function BikeDetailModal({ bike, onClose }: BikeDetailModalProps) {
 
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="tactile-surface flex items-center gap-2 rounded-lg bg-background/70 px-2.5 py-1.5">
-                    <Wrench weight="duotone" className="size-3.5 shrink-0 text-primary-deep dark:text-primary" />
-                    <span className="truncate font-medium">{bike.specs.frame}</span>
+                    <Wrench
+                      weight="duotone"
+                      className="size-3.5 shrink-0 text-primary-deep dark:text-primary"
+                    />
+                    <span className="truncate font-medium">
+                      {bike.specs.frame}
+                    </span>
                   </div>
                   <div className="tactile-surface flex items-center gap-2 rounded-lg bg-background/70 px-2.5 py-1.5">
-                    <SlidersHorizontal weight="duotone" className="size-3.5 shrink-0 text-primary-deep dark:text-primary" />
-                    <span className="truncate font-medium">{bike.specs.gears}</span>
+                    <SlidersHorizontal
+                      weight="duotone"
+                      className="size-3.5 shrink-0 text-primary-deep dark:text-primary"
+                    />
+                    <span className="truncate font-medium">
+                      {bike.specs.gears}
+                    </span>
                   </div>
                   <div className="tactile-surface flex items-center gap-2 rounded-lg bg-background/70 px-2.5 py-1.5">
-                    <Scales weight="duotone" className="size-3.5 shrink-0 text-primary-deep dark:text-primary" />
-                    <span className="truncate font-medium">{bike.specs.weight}</span>
+                    <Scales
+                      weight="duotone"
+                      className="size-3.5 shrink-0 text-primary-deep dark:text-primary"
+                    />
+                    <span className="truncate font-medium">
+                      {bike.specs.weight}
+                    </span>
                   </div>
                   <div className="tactile-surface flex items-center gap-2 rounded-lg bg-background/70 px-2.5 py-1.5">
-                    <Sparkle weight="duotone" className="size-3.5 shrink-0 text-primary-deep dark:text-primary" />
-                    <span className="truncate font-medium">{bike.specs.highlight}</span>
+                    <Sparkle
+                      weight="duotone"
+                      className="size-3.5 shrink-0 text-primary-deep dark:text-primary"
+                    />
+                    <span className="truncate font-medium">
+                      {bike.specs.highlight}
+                    </span>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <div className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
-                    <MapPin weight="duotone" className="size-3.5 shrink-0 text-primary-deep dark:text-primary" />
-                    <span className="truncate">{bike.stations.join(" • ")}</span>
+                    <MapPin
+                      weight="duotone"
+                      className="size-3.5 shrink-0 text-primary-deep dark:text-primary"
+                    />
+                    <span className="truncate">
+                      {bike.stations.length > 0
+                        ? bike.stations.join(" • ")
+                        : "No stations assigned"}
+                    </span>
                   </div>
 
-                  <Link href={`/models?model=${bike.id}`} prefetch={false} onClick={() => dialogRef.current?.close()}>
-                    <Button size="sm" className="h-8 gap-1.5 rounded-xl px-3.5 font-semibold">
+                  <Link
+                    href={`/models?model=${bike.modId}`}
+                    prefetch={false}
+                    onClick={() => dialogRef.current?.close()}
+                  >
+                    <Button
+                      size="sm"
+                      className="h-8 gap-1.5 rounded-xl px-3.5 font-semibold"
+                    >
                       <span>Rent this bike</span>
                       <ArrowRight weight="bold" className="size-3.5" />
                     </Button>
